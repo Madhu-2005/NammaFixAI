@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Issue | NammaFix AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">N</span>
+        <span>
+            <b>NammaFix<span class="teal">AI</span></b>
+            <small>SMART CIVIC PLATFORM</small>
+        </span>
+    </a>
+
+    <nav>
+        <a href="citizen-dashboard.html">Dashboard</a>
+        <a class="active" href="complaint.html">Report issue</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a class="login-link" href="login.html">Logout</a>
+    </div>
+</header>
+
+<main class="page-wrap">
+
+    <div class="page-title">
+        <div>
+            <label>HELP YOUR COMMUNITY</label>
+            <h1>Report a civic issue</h1>
+            <p>Share the details so the right team can review your concern.</p>
+        </div>
+
+        <span class="status-pill">✦ AI-assisted review</span>
+    </div>
+
+    <div class="form-layout">
+
+        <section class="panel">
+
+            <form id="complaintForm">
+
+                <div class="form-row">
+
+                    <div>
+                        <label>Issue category *</label>
+                        <select id="category" required>
+                            <option value="">Select category</option>
+                            <option value="ROAD_POTHOLE">Road & Potholes</option>
+                            <option value="WASTE">Waste Management</option>
+                            <option value="WATER">Water Problems</option>
+                            <option value="STREET_LIGHT">Street Lights</option>
+                            <option value="DRAINAGE">Drainage Issues</option>
+                            <option value="OTHER">Other Civic Issues</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Area / locality *</label>
+                        <input id="area" required placeholder="e.g. Anna Nagar">
+                    </div>
+
+                </div>
+
+                <label>Complaint title *</label>
+                <input id="title" required maxlength="120"
+                       placeholder="Briefly describe the issue">
+
+                <label>Description *</label>
+                <textarea id="description" rows="5" required minlength="15"
+                    placeholder="Explain what happened, where it is and how it affects the public..."></textarea>
+
+                <button type="button" class="btn btn-teal"
+                        id="detectCategoryBtn">
+                    🤖 Detect Category with AI
+                </button>
+
+                <p id="aiMessage" class="help-text"></p>
+
+                <div class="form-row">
+
+                    <div>
+                        <label>Address / landmark *</label>
+                        <input id="address" required
+                               placeholder="Street, landmark, city">
+                    </div>
+
+                    <div>
+                        <label>Priority concern</label>
+                        <select id="priority">
+                            <option value="NORMAL">Normal</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- MULTIPLE PHOTO UPLOAD -->
+
+                <label for="photos">Upload complaint photos (optional)</label>
+
+                <input
+                    id="photos"
+                    name="photos"
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                    multiple
+                >
+
+                <p class="help-text">
+                    You can select multiple photos. Please upload only relevant
+                    photos without private or sensitive information.
+                </p>
+
+                <p id="photoMessage" class="help-text"></p>
+
+                <button class="btn btn-teal" type="submit">
+                    Submit Complaint →
+                </button>
+
+                <p class="form-message" id="complaintMessage"></p>
+
+            </form>
+
+        </section>
+
+        <aside class="info-panel">
+
+            <span class="service-icon teal-bg">🤖</span>
+
+            <h3>AI-assisted complaint review</h3>
+
+            <p>
+                The system helps identify the complaint category
+                and supports complaint review.
+            </p>
+
+            <hr>
+
+            <h4>Before submitting</h4>
+
+            <ul>
+                <li>Provide an accurate location.</li>
+                <li>Describe the issue clearly.</li>
+                <li>Upload relevant photos if available.</li>
+                <li>Do not include personal sensitive details.</li>
+            </ul>
+
+            <div class="notice">
+                AI category detection is enabled.
+                Additional AI analysis and official department routing
+                are planned for future integration.
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+
+// AI CATEGORY AND PRIORITY DETECTION
+
+document.getElementById("detectCategoryBtn")
+.addEventListener("click", async function () {
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const message =
+        document.getElementById("aiMessage");
+
+    const categorySelect =
+        document.getElementById("category");
+
+    const prioritySelect =
+        document.getElementById("priority");
+
+    if (description.length < 15) {
+        message.textContent = "Please enter at least 15 characters.";
+        return;
+    }
+
+    message.textContent = "AI analysing complaint...";
+
+    try {
+
+        const categoryResponse = await fetch(
+            "http://localhost:8080/api/ai/detect-category",
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({description: description})
+            }
+        );
+
+        if (!categoryResponse.ok) {
+            throw new Error("Category detection failed");
+        }
+
+        const categoryResult = await categoryResponse.json();
+
+        const priorityResponse = await fetch(
+            "http://localhost:8080/api/ai/detect-priority",
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({description: description})
+            }
+        );
+
+        if (!priorityResponse.ok) {
+            throw new Error("Priority detection failed");
+        }
+
+        const priorityResult = await priorityResponse.json();
+
+        categorySelect.value = categoryResult.category;
+        prioritySelect.value = priorityResult.priority;
+
+        message.textContent =
+            "AI Category: " + categoryResult.category +
+            " | AI Priority: " + priorityResult.priority;
+
+    } catch (error) {
+
+        message.textContent = "AI connection failed. Check Spring Boot.";
+        console.error(error);
+
+    }
+
+});
+
+// PHOTO SELECTION MESSAGE
+
+document.getElementById("photos")
+.addEventListener("change", function () {
+
+    const files = this.files;
+    const message = document.getElementById("photoMessage");
+
+    if (files.length > 5) {
+        this.value = "";
+        message.textContent = "Maximum 5 photos are allowed.";
+        return;
+    }
+
+    for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+            this.value = "";
+            message.textContent = "Each photo must be below 5 MB.";
+            return;
+        }
+    }
+
+    message.textContent =
+        files.length + " photo(s) selected successfully.";
+
+});
+
+</script>
+
+</body>
+</html>

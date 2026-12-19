@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | NammaFixAI</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">N</span>
+        <span
+          ><b>NammaFix<span class="teal">AI</span></b>
+          <small>ADMIN PORTAL</small></span
+        >
+      </a>
+      <nav>
+        <a class="active" href="admin-dashboard.html">Dashboard</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="login-link" href="login.html" onclick="localStorage.clear()"
+          >Logout</a
+        >
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <div class="page-title">
+        <div>
+          <label>ADMIN PORTAL</label>
+          <h1>System Overview</h1>
+          <p>Monitor all public complaints and their progress.</p>
+        </div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric">
+          <small>Total Complaints</small>
+          <strong id="total">0</strong>
+          <span>All complaints</span>
+        </div>
+
+        <div class="metric">
+          <small>Submitted</small>
+          <strong id="submitted">0</strong>
+          <span>New complaints</span>
+        </div>
+
+        <div class="metric">
+          <small>In Progress</small>
+          <strong id="progress">0</strong>
+          <span>Being addressed</span>
+        </div>
+
+        <div class="metric">
+          <small>Resolved</small>
+          <strong id="resolved">0</strong>
+          <span>Completed complaints</span>
+        </div>
+
+        <div class="metric">
+          <small>Rejected</small>
+          <strong id="rejected">0</strong>
+          <span>Rejected complaints</span>
+        </div>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>All Complaints</h2>
+            <p>Complete complaint records</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Area</th>
+                <th>Priority</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="adminRows">
+              <tr>
+                <td colspan="6">Loading complaints...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/api.js"></script>
+
+    <script>
+      async function loadAdminDashboard() {
+        const tbody = document.getElementById("adminRows");
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/complaints/all`);
+
+          if (!response.ok) {
+            throw new Error("Unable to load complaints");
+          }
+
+          const complaints = await response.json();
+
+          document.getElementById("total").textContent = complaints.length;
+
+          document.getElementById("submitted").textContent = complaints.filter(
+            (c) => c.status === "SUBMITTED",
+          ).length;
+
+          document.getElementById("progress").textContent = complaints.filter(
+            (c) =>
+              ["IN_PROGRESS", "ASSIGNED", "UNDER_REVIEW"].includes(c.status),
+          ).length;
+
+          document.getElementById("resolved").textContent = complaints.filter(
+            (c) => c.status === "RESOLVED",
+          ).length;
+
+          document.getElementById("rejected").textContent = complaints.filter(
+            (c) => c.status === "REJECTED",
+          ).length;
+
+          tbody.innerHTML = "";
+
+          if (complaints.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6">No complaints found.</td>
+                </tr>
+            `;
+
+            return;
+          }
+
+          complaints.forEach((c) => {
+            const row = document.createElement("tr");
+
+            [
+              c.referenceCode,
+              c.title,
+              c.category,
+              c.area,
+              c.priority,
+              c.status,
+            ].forEach((value) => {
+              const cell = document.createElement("td");
+              cell.textContent = value ?? "-";
+              row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+          });
+        } catch (error) {
+          tbody.innerHTML = `
+            <tr>
+                <td colspan="6">
+                    Unable to load complaints. Check backend.
+                </td>
+            </tr>
+        `;
+
+          console.error(error);
+        }
+      }
+
+      loadAdminDashboard();
+    </script>
+  </body>
+</html>

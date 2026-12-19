@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account | NammaFix AI</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body class="auth-body">
+    <header class="navbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">N</span>
+        <span>
+          <b>NammaFix<span class="teal">AI</span></b>
+          <small>SMART CIVIC PLATFORM</small>
+        </span>
+      </a>
+      <a href="index.html" class="text-link">← Back to home</a>
+    </header>
+
+    <main class="auth-wrap">
+      <section class="auth-side">
+        <span class="eyebrow-pill"><i></i> JOIN YOUR COMMUNITY</span>
+        <h1>Be the voice<br />of <span class="teal">change.</span></h1>
+        <p>
+          Create an account to report public issues and stay informed about
+          their progress.
+        </p>
+
+        <div class="auth-points">
+          <p>✓ Report local civic problems</p>
+          <p>✓ Track updates in one place</p>
+          <p>✓ Help build a better community</p>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-heading">
+          <span class="service-icon green-bg">✦</span>
+          <h2>Create account</h2>
+          <p>Fill in your details to get started.</p>
+        </div>
+
+        <form id="registerForm">
+          <label>Full name</label>
+          <input
+            id="regName"
+            type="text"
+            placeholder="Enter your full name"
+            required
+            minlength="3"
+          />
+
+          <label>Email address</label>
+          <input
+            id="regEmail"
+            type="email"
+            placeholder="you@example.com"
+            required
+          />
+
+          <label>Mobile number</label>
+          <input
+            id="regPhone"
+            type="tel"
+            placeholder="10-digit mobile number"
+            pattern="[0-9]{10}"
+            required
+          />
+
+          <label>Password</label>
+          <input
+            id="regPassword"
+            type="password"
+            placeholder="At least 6 characters"
+            minlength="6"
+            required
+          />
+
+          <button class="btn btn-teal full" type="submit">
+            Create Account →
+          </button>
+
+          <p class="form-message" id="registerMessage"></p>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account? <a href="login.html">Login</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="js/api.js"></script>
+
+    <script>
+      const registerForm = document.getElementById("registerForm");
+
+      registerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("registerMessage");
+        const button = registerForm.querySelector("button[type='submit']");
+
+        const userData = {
+          fullName: document.getElementById("regName").value.trim(),
+          email: document.getElementById("regEmail").value.trim(),
+          phone: document.getElementById("regPhone").value.trim(),
+          password: document.getElementById("regPassword").value,
+        };
+
+        try {
+          button.disabled = true;
+          message.textContent = "Creating your account...";
+
+          const result = await registerUser(userData);
+
+          message.textContent = "Registration successful! Please login.";
+          message.className = "form-message success-message";
+
+          registerForm.reset();
+
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1500);
+        } catch (error) {
+          message.textContent = error.message;
+          message.className = "form-message";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

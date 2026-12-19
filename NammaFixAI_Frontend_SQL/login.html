@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | NammaFix AI</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body class="auth-body">
+    <header class="navbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">N</span>
+        <span>
+          <b>NammaFix<span class="teal">AI</span></b>
+          <small>SMART CIVIC PLATFORM</small>
+        </span>
+      </a>
+      <a href="index.html" class="text-link">← Back to home</a>
+    </header>
+
+    <main class="auth-wrap">
+      <section class="auth-side">
+        <span class="eyebrow-pill"><i></i> YOUR VOICE MATTERS</span>
+        <h1>Welcome back<br />to a <span class="teal">better city.</span></h1>
+        <p>
+          Sign in to submit concerns, follow complaint updates and help improve
+          your community.
+        </p>
+        <div class="auth-points">
+          <p>✓ Transparent complaint tracking</p>
+          <p>✓ One place for civic concerns</p>
+          <p>✓ Simple and accessible reporting</p>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-heading">
+          <span class="service-icon teal-bg">👋</span>
+          <h2>Sign in</h2>
+          <p>Enter your account details to continue.</p>
+        </div>
+
+        <form id="loginForm">
+          <label>Email address</label>
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="you@example.com"
+            required
+          />
+
+          <label>Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Enter your password"
+            required
+          />
+
+          <button class="btn btn-teal full" type="submit">
+            Login to account →
+          </button>
+
+          <p class="form-message" id="loginMessage"></p>
+        </form>
+
+        <p class="auth-switch">
+          New to NammaFix AI?
+          <a href="register.html">Create an account</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="js/api.js"></script>
+
+    <script>
+      const loginForm = document.getElementById("loginForm");
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("loginMessage");
+        const button = loginForm.querySelector("button[type='submit']");
+
+        const userData = {
+          email: document.getElementById("loginEmail").value.trim(),
+          password: document.getElementById("loginPassword").value,
+        };
+
+        try {
+          button.disabled = true;
+          message.textContent = "Checking login details...";
+
+          const result = await loginUser(userData);
+
+          localStorage.setItem("userId", result.userId);
+          localStorage.setItem("userName", result.fullName);
+
+          message.textContent = "Login successful!";
+          message.className = "form-message success-message";
+
+          window.location.href = "citizen-dashboard.html";
+        } catch (error) {
+          message.textContent = error.message;
+          message.className = "form-message";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

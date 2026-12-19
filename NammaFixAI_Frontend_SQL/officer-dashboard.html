@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Officer Dashboard | NammaFixAI</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">N</span>
+        <span
+          ><b>NammaFix<span class="teal">AI</span></b>
+          <small>OFFICER PORTAL</small></span
+        >
+      </a>
+      <nav>
+        <a class="active" href="officer-dashboard.html">Dashboard</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="login-link" href="login.html" onclick="localStorage.clear()"
+          >Logout</a
+        >
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <div class="page-title">
+        <div>
+          <label>OFFICER PORTAL</label>
+          <h1>All Complaints</h1>
+          <p>View citizen complaints and update their status.</p>
+        </div>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Complaint Management</h2>
+            <p>All submitted complaints</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Title</th>
+                <th>Area</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="officerRows">
+              <tr>
+                <td colspan="5">Loading complaints...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/api.js"></script>
+
+    <script>
+      async function loadOfficerComplaints() {
+        const tbody = document.getElementById("officerRows");
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/complaints/all`);
+
+          if (!response.ok) {
+            throw new Error("Unable to load complaints");
+          }
+
+          const complaints = await response.json();
+
+          tbody.innerHTML = "";
+
+          if (!complaints || complaints.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5">No complaints found.</td>
+                </tr>
+            `;
+            return;
+          }
+
+          complaints.forEach((c) => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${c.referenceCode || "-"}</td>
+                <td>${c.title || "-"}</td>
+                <td>${c.area || "-"}</td>
+                <td>${c.status || "-"}</td>
+                <td>
+                    <select id="status-${c.complaintId}">
+                        <option value="SUBMITTED">SUBMITTED</option>
+                        <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                        <option value="ASSIGNED">ASSIGNED</option>
+                        <option value="IN_PROGRESS">IN_PROGRESS</option>
+                        <option value="RESOLVED">RESOLVED</option>
+                        <option value="REOPENED">REOPENED</option>
+                        <option value="REJECTED">REJECTED</option>
+                    </select>
+
+                    <button onclick="updateComplaint(${c.complaintId})">
+                        Update
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+
+            document.getElementById(`status-${c.complaintId}`).value = c.status;
+          });
+        } catch (error) {
+          tbody.innerHTML = `
+            <tr>
+                <td colspan="5">${error.message}</td>
+            </tr>
+        `;
+
+          console.error(error);
+        }
+      }
+
+      async function updateComplaint(id) {
+        const status = document.getElementById(`status-${id}`).value;
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/complaints/update-status/${id}?status=${status}`,
+            {
+              method: "PUT",
+            },
+          );
+
+          if (!response.ok) {
+            throw new Error("Status update failed");
+          }
+
+          alert("Complaint status updated successfully!");
+
+          await loadOfficerComplaints();
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
+      loadOfficerComplaints();
+    </script>
+  </body>
+</html>
